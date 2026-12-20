@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루 플래너">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<title>하루 플래너</title>
+<style>
+:root{--bg:#f5f5f0;--paper:#fff;--ink:#242821;--muted:#858b81;--line:#e8e9e1;--green:#506b56;--pale:#eaf0e9;--amber:#f5eadb;--rose:#f5e7e5;--blue:#e8edf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.app{max-width:620px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 17px calc(94px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 16px}.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted)}.brand{font-size:25px;font-weight:850;letter-spacing:-1px;margin-top:4px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:8px 1px 14px}.monthbar h2{font-size:21px;margin:0}.month-actions{display:flex;gap:6px}.month-actions button,.today-btn{border:0;border-radius:12px;background:#fff;padding:8px 11px;color:var(--green);font-weight:700}
+.calendar{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:12px 9px 10px;margin-bottom:17px}.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.weekdays{color:var(--muted);font-size:11px;padding:3px 0 8px}.day{border:0;background:transparent;min-height:48px;border-radius:12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px}.day.out{color:#c2c6bd}.day.selected{background:var(--green);color:white;font-weight:800}.day.today:not(.selected) .num{border:1px solid var(--green);border-radius:50%;width:25px;height:25px;display:grid;place-items:center}.dots{display:flex;gap:3px;height:5px}.dot{width:4px;height:4px;border-radius:50%;background:#90a58e}.day.selected .dot{background:#fff}
+.selected-label{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px}.selected-label strong{font-size:15px}.selected-label span{font-size:11px;color:var(--muted)}
+.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}.stat{border-radius:15px;padding:12px 10px;background:#fff;border:1px solid var(--line);min-width:0}.stat .label{font-size:11px;color:var(--muted);white-space:nowrap}.stat .number{font-size:22px;font-weight:850;margin-top:5px;letter-spacing:-.5px}.stat .sub{font-size:10px;color:var(--muted);margin-top:2px}.stat.today{background:var(--pale);border-color:#dce7db}.stat.week{background:var(--blue);border-color:#dfe5ef}.stat.month{background:var(--amber);border-color:#eee2d1}
+.section{margin:18px 0 0}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}.section-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800}.section-title .mark{width:8px;height:8px;border-radius:50%;background:var(--green)}.section-head small{font-size:11px;color:var(--muted)}
+.task-list{display:flex;flex-direction:column;gap:8px}.task{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.check{width:22px;height:22px;border:1.5px solid #c7cec5;border-radius:50%;background:#fff;flex:none;color:white;font-size:13px}.task.done .check{background:var(--green);border-color:var(--green)}.task-main{flex:1;min-width:0}.task-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}.task.done .task-name{text-decoration:line-through;color:#a5aaa1}.meta{font-size:10px;color:var(--muted);margin-top:4px}.chip{font-size:10px;padding:5px 7px;border-radius:8px;background:var(--pale);color:var(--green);white-space:nowrap}.chip.high{background:var(--rose);color:#a45e58}.del{border:0;background:none;color:#b7bbb3;font-size:18px;padding:2px}
+.empty{padding:16px;text-align:center;color:var(--muted);font-size:12px;background:#ffffffa8;border:1px dashed var(--line);border-radius:13px}
+.fab{position:fixed;right:max(20px,calc((100vw - 620px)/2 + 20px));bottom:88px;width:56px;height:56px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:29px;box-shadow:0 7px 20px #263b2b33}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}.navbtn{border:0;background:none;color:var(--muted);font-size:11px;padding:7px 12px}.navbtn.active{color:var(--green);font-weight:850}
+dialog{border:0;border-radius:21px;padding:21px;width:calc(100% - 34px);max-width:470px;box-shadow:0 18px 70px #0003}dialog::backdrop{background:#14191477}dialog h3{margin:0 0 15px;font-size:19px}label{display:block;font-size:11px;color:var(--muted);margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fafbf8;border-radius:11px;padding:11px;font:inherit;font-size:13px;color:var(--ink)}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1;border:0;border-radius:11px;padding:13px;font-weight:750}.cancel{background:#f0f1eb}.save{background:var(--green);color:white}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:13px}
+</style></head>
+<body><main class="app">
+<header><div><div class="eyebrow">PLAN YOUR DAYS, GENTLY</div><div class="brand">하루 플래너</div></div><div style="font-size:23px;color:#506b56">✳</div></header>
+<div class="monthbar"><h2 id="monthTitle"></h2><div class="month-actions"><button id="prev">‹</button><button id="next">›</button><button class="today-btn" id="goToday">오늘</button></div></div>
+<div class="calendar"><div class="weekdays"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="days" id="days"></div></div>
+<div class="selected-label"><strong id="selectedDate"></strong><span>날짜를 선택해 그날의 계획을 확인하세요</span></div>
+<div class="overview">
+ <div class="stat today"><div class="label">오늘까지</div><div class="number" id="todayCount">0/0</div><div class="sub">오늘 마감</div></div>
+ <div class="stat week"><div class="label">이번 주까지</div><div class="number" id="weekCount">0/0</div><div class="sub">이번 주 마감</div></div>
+ <div class="stat month"><div class="label">이번 달까지</div><div class="number" id="monthCount">0/0</div><div class="sub">이번 달 마감</div></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><i class="mark"></i><span id="specificTitle">특정 날짜까지 해야 할 일</span></div><small id="dayProgress"></small></div><div class="task-list" id="dayTasks"></div></div>
+<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#8a9ebd"></i>오늘까지 해야 할 일</div><small id="todaySub"></small></div><div class="task-list" id="todayTasks"></div></div>
+<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b68b59"></i>이번 주까지 해야 할 일</div><small id="weekSub"></small></div><div class="task-list" id="weekTasks"></div></div>
+<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b87972"></i>이번 달까지 해야 할 일</div><small id="monthSub"></small></div><div class="task-list" id="monthTasks"></div></div>
+<div class="hint">일정은 마감일 기준으로 오늘 · 이번 주 · 이번 달 목록에 자동 분류됩니다. 데이터는 이 기기의 브라우저에 저장됩니다.</div>
+<div class="hint" style="margin-top:10px">아이폰 설치: Safari에서 이 페이지를 연 뒤 공유 버튼 → 홈 화면에 추가를 선택하세요.</div>
+</main>
+<button class="fab" id="add">＋</button><nav><button class="navbtn active">월간 플래너</button><button class="navbtn" id="jumpToday">오늘의 계획</button></nav>
+<dialog id="modal"><h3>계획 추가하기</h3><form id="form">
+<label>해야 할 일</label><input id="name" maxlength="90" required placeholder="예: 수학 문제집 3단원 풀기">
+<div class="row"><div><label>시작 날짜</label><input id="start" type="date" required></div><div><label>마감 날짜</label><input id="due" type="date" required></div></div>
+<div class="row"><div><label>시간 (선택)</label><input id="time" type="time"></div><div><label>분류</label><select id="category"><option>공부</option><option>학교</option><option>업무</option><option>개인</option><option>건강</option></select></div></div>
+<div class="row"><div><label>중요도</label><select id="priority"><option>보통</option><option>높음</option><option>낮음</option></select></div><div><label>반복</label><select id="repeat"><option value="none">반복 안 함</option><option value="daily">매일</option></select></div></div>
+<label>메모 (선택)</label><textarea id="memo" rows="2" placeholder="세부 내용이나 준비물을 적어두세요"></textarea>
+<div class="actions"><button type="button" class="cancel" id="close">취소</button><button class="save">저장하기</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();today.setHours(0,0,0,0);
+let selected=new Date(today),month=new Date(today.getFullYear(),today.getMonth(),1);
+let tasks=JSON.parse(localStorage.getItem('haru-planner-tasks-v2')||'[]');
+function save(){localStorage.setItem('haru-planner-tasks-v2',JSON.stringify(tasks));render()}
+function monday(d){let x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+function sunday(d){let x=monday(d);x.setDate(x.getDate()+6);return x}
+function dueRange(a,b){return tasks.filter(t=>!t.done&&parse(t.due)>=a&&parse(t.due)<=b).sort((x,y)=>x.due.localeCompare(y.due)||(x.time||'').localeCompare(y.time||''))}
+function taskNode(t){let el=document.createElement('div');el.className='task'+(t.done?' done':'');let cb=document.createElement('button');cb.className='check';cb.textContent=t.done?'✓':'';cb.onclick=()=>{t.done=!t.done;save()};let main=document.createElement('div');main.className='task-main';let nm=document.createElement('div');nm.className='task-name';nm.textContent=t.name;let meta=document.createElement('div');meta.className='meta';meta.textContent=`마감 ${t.due}${t.time?' · '+t.time:''}${t.memo?' · '+t.memo:''}`;main.append(nm,meta);let chip=document.createElement('span');chip.className='chip'+(t.priority==='높음'?' high':'');chip.textContent=t.category;let del=document.createElement('button');del.className='del';del.textContent='×';del.onclick=()=>{if(confirm('이 계획을 삭제할까요?')){tasks=tasks.filter(x=>x.id!==t.id);save()}};el.append(cb,main,chip,del);return el}
+function fillList(id,list,msg){let box=$(id);box.innerHTML='';if(!list.length){let e=document.createElement('div');e.className='empty';e.textContent=msg;box.append(e)}else list.forEach(t=>box.append(taskNode(t)))}
+function render(){
+ $('monthTitle').textContent=`${month.getFullYear()}년 ${month.getMonth()+1}월`;
+ let first=new Date(month.getFullYear(),month.getMonth(),1),offset=(first.getDay()+6)%7,start=new Date(first);start.setDate(1-offset);
+ $('days').innerHTML='';
+ for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let b=document.createElement('button');b.className='day'+(d.getMonth()!==month.getMonth()?' out':'')+(key(d)===key(selected)?' selected':'')+(key(d)===key(today)?' today':'');let num=document.createElement('span');num.className='num';num.textContent=d.getDate();let dots=document.createElement('span');dots.className='dots';let n=tasks.filter(t=>t.due===key(d)).length;for(let j=0;j<Math.min(n,3);j++){let dot=document.createElement('i');dot.className='dot';dots.append(dot)}b.append(num,dots);b.onclick=()=>{selected=d;if(d.getMonth()!==month.getMonth())month=new Date(d.getFullYear(),d.getMonth(),1);render()};$('days').append(b)}
+ $('selectedDate').textContent=`${selected.getMonth()+1}월 ${selected.getDate()}일 (${['일','월','화','수','목','금','토'][selected.getDay()]})`; $('specificTitle').textContent=`${selected.getMonth()+1}월 ${selected.getDate()}일까지 해야 할 일`;
+ let tEnd=today,wEnd=sunday(today),mEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
+ let td=dueRange(today,today),wk=dueRange(today,wEnd),mo=dueRange(today,mEnd);
+ function count(id,list){let all=tasks.filter(t=>parse(t.due)>=today&&parse(t.due)<= (id==='todayCount'?today:id==='weekCount'?wEnd:mEnd));let done=all.filter(t=>t.done).length;$(id).textContent=`${done}/${all.length}`}
+ count('todayCount',td);count('weekCount',wk);count('monthCount',mo);
+ let selectedTasks=tasks.filter(t=>t.due===key(selected)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ $('dayProgress').textContent=`${selectedTasks.filter(t=>t.done).length}/${selectedTasks.length} 완료`;
+ fillList('dayTasks',selectedTasks,'이 날짜가 마감일인 일정이 없습니다. ＋를 눌러 마감일을 지정해 보세요.');
+ fillList('todayTasks',td,'오늘 마감인 미완료 일정이 없습니다.');fillList('weekTasks',wk,'이번 주 마감인 미완료 일정이 없습니다.');fillList('monthTasks',mo,'이번 달 마감인 미완료 일정이 없습니다.');
+ $('todaySub').textContent=`${td.length}개 남음`;$('weekSub').textContent=`${wk.length}개 남음`;$('monthSub').textContent=`${mo.length}개 남음`;
+}
+$('prev').onclick=()=>{month.setMonth(month.getMonth()-1);render()};$('next').onclick=()=>{month.setMonth(month.getMonth()+1);render()};
+function goToday(){selected=new Date(today);month=new Date(today.getFullYear(),today.getMonth(),1);render()}
+$('goToday').onclick=goToday;$('jumpToday').onclick=goToday;
+$('add').onclick=()=>{$('form').reset();$('start').value=key(selected);$('due').value=key(selected);$('modal').showModal();$('name').focus()};
+$('close').onclick=()=>$('modal').close();
+$('form').onsubmit=e=>{e.preventDefault();let start=$('start').value,due=$('due').value;if(due<start){alert('마감 날짜는 시작 날짜보다 빠를 수 없어요.');return}let base={name:$('name').value.trim(),start,due,time:$('time').value,category:$('category').value,priority:$('priority').value,memo:$('memo').value.trim(),done:false};
+if($('repeat').value==='daily'){let cur=parse(start),end=parse(due);let cap=0;while(cur<=end&&cap<366){tasks.push({...base,id:Date.now()+cap,due:key(cur)});cur.setDate(cur.getDate()+1);cap++}}else tasks.push({...base,id:Date.now()});
+selected=parse(due);month=new Date(selected.getFullYear(),selected.getMonth(),1);$('modal').close();save()};
+render();
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
+</body></html>
