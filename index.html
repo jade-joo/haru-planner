@@ -254,6 +254,7 @@ selected=parse(due);month=new Date(selected.getFullYear(),selected.getMonth(),1)
 /* Page navigation */
 function setPage(page){
  const study=page==='study';
+ document.body.classList.toggle('study-mode',study);
  document.querySelectorAll('.plannerOnly').forEach(el=>el.style.display=study?'none':'');
  $('studyPage').style.display=study?'block':'none';$('add').style.display=study?'none':'block';
  $('navMonth').classList.toggle('active',page==='month');$('jumpToday').classList.toggle('active',page==='today');$('navStudy').classList.toggle('active',study);
