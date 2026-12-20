@@ -27,7 +27,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:
 dialog{border:0;border-radius:21px;padding:21px;width:calc(100% - 34px);max-width:470px;box-shadow:0 18px 70px #0003}dialog::backdrop{background:#14191477}dialog h3{margin:0 0 15px;font-size:19px}label{display:block;font-size:11px;color:var(--muted);margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fafbf8;border-radius:11px;padding:11px;font:inherit;font-size:13px;color:var(--ink)}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1;border:0;border-radius:11px;padding:13px;font-weight:750}.cancel{background:#f0f1eb}.save{background:var(--green);color:white}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:13px}
 </style></head>
 <body><main class="app">
-<header><div><div class="eyebrow">PLAN YOUR DAYS, GENTLY</div><div class="brand">하루 플래너</div></div><div style="font-size:23px;color:#506b56">✳</div></header>
+<header><div><div class="eyebrow">PLAN YOUR DAYS, GENTLY</div><div class="brand">하루 플래너</div></div><div style="text-align:right"><div id="syncStatus" style="font-size:10px;color:#858b81">로그인 필요</div><button id="accountBtn" style="border:0;border-radius:10px;background:#eaf0e9;color:#506b56;padding:8px 10px;font-weight:700">로그인 / 가입</button></div></header>
 <div class="monthbar"><h2 id="monthTitle"></h2><div class="month-actions"><button id="prev">‹</button><button id="next">›</button><button class="today-btn" id="goToday">오늘</button></div></div>
 <div class="calendar"><div class="weekdays"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="days" id="days"></div></div>
 <div class="selected-label"><strong id="selectedDate"></strong><span>날짜를 선택해 그날의 계획을 확인하세요</span></div>
@@ -40,7 +40,7 @@ dialog{border:0;border-radius:21px;padding:21px;width:calc(100% - 34px);max-widt
 <div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#8a9ebd"></i>오늘까지 해야 할 일</div><small id="todaySub"></small></div><div class="task-list" id="todayTasks"></div></div>
 <div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b68b59"></i>이번 주까지 해야 할 일</div><small id="weekSub"></small></div><div class="task-list" id="weekTasks"></div></div>
 <div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b87972"></i>이번 달까지 해야 할 일</div><small id="monthSub"></small></div><div class="task-list" id="monthTasks"></div></div>
-<div class="hint">일정은 마감일 기준으로 오늘 · 이번 주 · 이번 달 목록에 자동 분류됩니다. 데이터는 이 기기의 브라우저에 저장됩니다.</div>
+<div class="hint">일정은 마감일 기준으로 오늘 · 이번 주 · 이번 달 목록에 자동 분류됩니다. 로그인하면 여러 기기에서 일정을 동기화합니다.</div>
 <div class="hint" style="margin-top:10px">아이폰 설치: Safari에서 이 페이지를 연 뒤 공유 버튼 → 홈 화면에 추가를 선택하세요.</div>
 </main>
 <button class="fab" id="add">＋</button><nav><button class="navbtn active">월간 플래너</button><button class="navbtn" id="jumpToday">오늘의 계획</button></nav>
@@ -51,14 +51,38 @@ dialog{border:0;border-radius:21px;padding:21px;width:calc(100% - 34px);max-widt
 <div class="row"><div><label>중요도</label><select id="priority"><option>보통</option><option>높음</option><option>낮음</option></select></div><div><label>반복</label><select id="repeat"><option value="none">반복 안 함</option><option value="daily">매일</option></select></div></div>
 <label>메모 (선택)</label><textarea id="memo" rows="2" placeholder="세부 내용이나 준비물을 적어두세요"></textarea>
 <div class="actions"><button type="button" class="cancel" id="close">취소</button><button class="save">저장하기</button></div></form></dialog>
+<dialog id="accountModal"><h3>클라우드 동기화</h3><form id="accountForm">
+<label>이메일</label><input id="authEmail" type="email" autocomplete="email" required placeholder="이메일 주소">
+<label>비밀번호</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="6자 이상">
+<div class="actions"><button type="button" class="cancel" id="accountClose">닫기</button><button class="save" id="loginBtn" type="submit">로그인</button></div>
+<button type="button" id="signupBtn" style="width:100%;border:0;background:none;color:#506b56;padding:12px">처음이라면 회원가입</button>
+<button type="button" id="logoutBtn" style="width:100%;border:0;background:none;color:#a45e58;padding:8px;display:none">로그아웃</button>
+<p class="hint">계정 정보는 Supabase 인증으로 처리됩니다. 비밀번호를 다른 사람과 공유하지 마세요.</p></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0"></script>
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const supabase = window.supabase.createClient('https://kwdebzztezsxyekgqinn.supabase.co','sb_publishable_rvYAdhkXVuDYEtM9vsN-9g_u87riKa-');
+let currentUser=null, realtimeChannel=null, cloudBusy=false, migrationDone=false;
+const setStatus=(s)=>$('syncStatus').textContent=s;
+function updateAccountUI(){ $('accountBtn').textContent=currentUser?'계정 관리':'로그인 / 가입'; $('logoutBtn').style.display=currentUser?'block':'none'; $('authEmail').value=currentUser?.email||''; }
+async function loadCloud(){ if(!currentUser)return; setStatus('동기화 중…'); const {data,error}=await supabase.from('planner_tasks').select('id,task').eq('user_id',currentUser.id); if(error){setStatus('동기화 오류');console.error(error);return}
+ const cloud=(data||[]).map(r=>r.task); const local=JSON.parse(localStorage.getItem('haru-planner-tasks-v2')||'[]');
+ if(!migrationDone){ if((data||[]).length===0 && local.length){const rows=local.map(t=>({user_id:currentUser.id,id:String(t.id),task:t})); const {error:e}=await supabase.from('planner_tasks').upsert(rows,{onConflict:'user_id,id'});if(e){setStatus('이전 실패');console.error(e);return} }
+ else if((data||[]).length>0 && local.length){const known=new Set(cloud.map(t=>String(t.id)));const extra=local.filter(t=>!known.has(String(t.id)));if(extra.length){const {error:e}=await supabase.from('planner_tasks').upsert(extra.map(t=>({user_id:currentUser.id,id:String(t.id),task:t})),{onConflict:'user_id,id'});if(e){setStatus('병합 실패');console.error(e);return}}}
+ migrationDone=true;
+ }
+ const {data:all,error:e2}=await supabase.from('planner_tasks').select('id,task').eq('user_id',currentUser.id);if(e2){setStatus('동기화 오류');return} tasks=(all||[]).map(r=>r.task); localStorage.setItem('haru-planner-tasks-v2',JSON.stringify(tasks));render();setStatus('클라우드 동기화 완료');
+ if(realtimeChannel) await supabase.removeChannel(realtimeChannel);
+ realtimeChannel=supabase.channel('planner-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'planner_tasks',filter:'user_id=eq.'+currentUser.id},async()=>{if(cloudBusy)return;const {data,error}=await supabase.from('planner_tasks').select('id,task').eq('user_id',currentUser.id);if(!error){tasks=(data||[]).map(r=>r.task);localStorage.setItem('haru-planner-tasks-v2',JSON.stringify(tasks));render();setStatus('최신 상태');}}).subscribe();
+}
+async function syncCloud(){if(!currentUser||cloudBusy)return;cloudBusy=true;setStatus('저장 중…');try{const rows=tasks.map(t=>({user_id:currentUser.id,id:String(t.id),task:t}));if(rows.length){const {error}=await supabase.from('planner_tasks').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;}const ids=tasks.map(t=>String(t.id));let q=supabase.from('planner_tasks').delete().eq('user_id',currentUser.id);if(ids.length)q=q.not('id','in','('+ids.map(x=>'"'+x.replaceAll('"','')+'"').join(',')+')');const {error}=await q;if(error)throw error;setStatus('클라우드 저장 완료')}catch(e){console.error(e);setStatus('저장 실패 - 재로그인 확인')}finally{cloudBusy=false}}
+
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const today=new Date();today.setHours(0,0,0,0);
 let selected=new Date(today),month=new Date(today.getFullYear(),today.getMonth(),1);
 let tasks=JSON.parse(localStorage.getItem('haru-planner-tasks-v2')||'[]');
-function save(){localStorage.setItem('haru-planner-tasks-v2',JSON.stringify(tasks));render()}
+function save(){localStorage.setItem('haru-planner-tasks-v2',JSON.stringify(tasks));render();syncCloud()}
 function monday(d){let x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
 function sunday(d){let x=monday(d);x.setDate(x.getDate()+6);return x}
 function dueRange(a,b){return tasks.filter(t=>!t.done&&parse(t.due)>=a&&parse(t.due)<=b).sort((x,y)=>x.due.localeCompare(y.due)||(x.time||'').localeCompare(y.time||''))}
@@ -89,5 +113,10 @@ $('form').onsubmit=e=>{e.preventDefault();let start=$('start').value,due=$('due'
 if($('repeat').value==='daily'){let cur=parse(start),end=parse(due);let cap=0;while(cur<=end&&cap<366){tasks.push({...base,id:Date.now()+cap,due:key(cur)});cur.setDate(cur.getDate()+1);cap++}}else tasks.push({...base,id:Date.now()});
 selected=parse(due);month=new Date(selected.getFullYear(),selected.getMonth(),1);$('modal').close();save()};
 render();
+$('accountBtn').onclick=()=>{$('accountModal').showModal();updateAccountUI()};$('accountClose').onclick=()=>$('accountModal').close();
+$('accountForm').onsubmit=async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;setStatus('로그인 중…');const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){alert('로그인 실패: '+error.message);setStatus('로그인 필요');return}currentUser=data.user;$('accountModal').close();updateAccountUI();migrationDone=false;await loadCloud()};
+$('signupBtn').onclick=async()=>{const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<6){alert('이메일과 6자 이상의 비밀번호를 입력해 주세요.');return}const {data,error}=await supabase.auth.signUp({email,password});if(error){alert('가입 실패: '+error.message);return}if(data.session){currentUser=data.user;$('accountModal').close();updateAccountUI();migrationDone=false;await loadCloud()}else alert('가입 요청 완료. 이메일 인증을 마친 뒤 로그인해 주세요.')};
+$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();currentUser=null;migrationDone=false;if(realtimeChannel)await supabase.removeChannel(realtimeChannel);realtimeChannel=null;setStatus('로그인 필요');updateAccountUI();$('accountModal').close()};
+supabase.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateAccountUI();if(currentUser)await loadCloud()});
 </script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
 </body></html>
