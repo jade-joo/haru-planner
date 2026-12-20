@@ -26,7 +26,28 @@ header{display:flex;justify-content:space-between;align-items:center;padding:22p
 nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}.navbtn{border:0;background:none;color:var(--muted);font-size:11px;padding:7px 12px}.navbtn.active{color:var(--green);font-weight:850}
 dialog{border:0;border-radius:21px;padding:21px;width:calc(100% - 34px);max-width:470px;box-shadow:0 18px 70px #0003}dialog::backdrop{background:#14191477}dialog h3{margin:0 0 15px;font-size:19px}label{display:block;font-size:11px;color:var(--muted);margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fafbf8;border-radius:11px;padding:11px;font:inherit;font-size:13px;color:var(--ink)}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1;border:0;border-radius:11px;padding:13px;font-weight:750}.cancel{background:#f0f1eb}.save{background:var(--green);color:white}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:13px}
 
-/* Responsive layout: phone, tablet, and desktop */
+
+/* Today navigation and personal study planner */
+#studyPage{display:none;padding:4px 0 28px}
+.study-top{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 18px}
+.study-top h2{margin:0;font-size:21px}.study-date{font-size:12px;color:var(--muted)}
+.study-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 13px}
+.study-kicker{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.study-clock{text-align:center;font-size:clamp(42px,12vw,64px);font-weight:850;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:14px 0 5px}
+.study-current{text-align:center;color:var(--muted);font-size:13px}
+.study-controls{display:flex;gap:9px;margin-top:18px}.study-controls button,.study-add{border:0;border-radius:13px;padding:13px 16px;font-weight:800}
+.study-start{flex:1;background:var(--green);color:white}.study-stop{background:#f1f2ed;color:var(--ink)}
+.study-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.study-stat{background:#f8f9f5;border-radius:14px;padding:13px}
+.study-stat strong{display:block;font-size:22px;margin-top:5px}
+.study-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.study-form label{margin:0 0 6px}.study-add{background:var(--pale);color:var(--green);min-height:44px}
+.study-progress{height:9px;background:#edf0e9;border-radius:20px;overflow:hidden;margin-top:11px}
+.study-progress>span{display:block;height:100%;width:0;background:var(--green);border-radius:20px}
+.study-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.study-row:last-child{border-bottom:0}.study-muted{color:var(--muted);font-size:11px}
+.today-jump{cursor:pointer}.today-jump:focus-visible,.today-jump:hover{outline:2px solid #91a78f;outline-offset:2px}
+@media(min-width:900px){#studyPage{max-width:760px;margin:0 auto}.study-card{padding:24px}.study-clock{font-size:72px}}
+\n/* Responsive layout: phone, tablet, and desktop */
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 body{ min-width:320px; }
 button{ font:inherit; cursor:pointer; touch-action:manipulation; }
@@ -103,22 +124,31 @@ input,select,textarea{ min-height:44px; }
 </style></head>
 <body><main class="app">
 <header><div><div class="eyebrow">PLAN YOUR DAYS, GENTLY</div><div class="brand">하루 플래너</div></div><div style="text-align:right"><div id="syncStatus" style="font-size:10px;color:#858b81">로그인 필요</div><button id="accountBtn" style="border:0;border-radius:10px;background:#eaf0e9;color:#506b56;padding:8px 10px;font-weight:700">로그인 / 가입</button></div></header>
-<div class="monthbar"><h2 id="monthTitle"></h2><div class="month-actions"><button id="prev">‹</button><button id="next">›</button><button class="today-btn" id="goToday">오늘</button></div></div>
-<div class="calendar"><div class="weekdays"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="days" id="days"></div></div>
-<div class="selected-label"><strong id="selectedDate"></strong><span>날짜를 선택해 그날의 계획을 확인하세요</span></div>
-<div class="overview">
+<div class="monthbar plannerOnly"><h2 id="monthTitle"></h2><div class="month-actions"><button id="prev">‹</button><button id="next">›</button><button class="today-btn" id="goToday">오늘</button></div></div>
+<div class="calendar plannerOnly"><div class="weekdays"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="days" id="days"></div></div>
+<div class="selected-label plannerOnly"><strong id="selectedDate"></strong><span>날짜를 선택해 그날의 계획을 확인하세요</span></div>
+<div class="overview plannerOnly">
  <div class="stat today"><div class="label">오늘까지</div><div class="number" id="todayCount">0/0</div><div class="sub">오늘 마감</div></div>
  <div class="stat week"><div class="label">이번 주까지</div><div class="number" id="weekCount">0/0</div><div class="sub">이번 주 마감</div></div>
  <div class="stat month"><div class="label">이번 달까지</div><div class="number" id="monthCount">0/0</div><div class="sub">이번 달 마감</div></div>
 </div>
-<div class="section"><div class="section-head"><div class="section-title"><i class="mark"></i><span id="specificTitle">특정 날짜까지 해야 할 일</span></div><small id="dayProgress"></small></div><div class="task-list" id="dayTasks"></div></div>
-<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#8a9ebd"></i>오늘까지 해야 할 일</div><small id="todaySub"></small></div><div class="task-list" id="todayTasks"></div></div>
-<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b68b59"></i>이번 주까지 해야 할 일</div><small id="weekSub"></small></div><div class="task-list" id="weekTasks"></div></div>
-<div class="section"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b87972"></i>이번 달까지 해야 할 일</div><small id="monthSub"></small></div><div class="task-list" id="monthTasks"></div></div>
-<div class="hint">일정은 마감일 기준으로 오늘 · 이번 주 · 이번 달 목록에 자동 분류됩니다. 로그인하면 여러 기기에서 일정을 동기화합니다.</div>
-<div class="hint" style="margin-top:10px">아이폰 설치: Safari에서 이 페이지를 연 뒤 공유 버튼 → 홈 화면에 추가를 선택하세요.</div>
+<div class="section plannerOnly"><div class="section-head"><div class="section-title"><i class="mark"></i><span id="specificTitle">특정 날짜까지 해야 할 일</span></div><small id="dayProgress"></small></div><div class="task-list" id="dayTasks"></div></div>
+<div class="section plannerOnly today-section"><div class="section-head today-jump" id="todaySectionJump" role="button" tabindex="0"><div class="section-title"><i class="mark" style="background:#8a9ebd"></i>오늘까지 해야 할 일</div><small id="todaySub"></small></div><div class="task-list" id="todayTasks"></div></div>
+<div class="section plannerOnly"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b68b59"></i>이번 주까지 해야 할 일</div><small id="weekSub"></small></div><div class="task-list" id="weekTasks"></div></div>
+<div class="section plannerOnly"><div class="section-head"><div class="section-title"><i class="mark" style="background:#b87972"></i>이번 달까지 해야 할 일</div><small id="monthSub"></small></div><div class="task-list" id="monthTasks"></div></div>
+<div class="hint plannerOnly">일정은 마감일 기준으로 오늘 · 이번 주 · 이번 달 목록에 자동 분류됩니다. 로그인하면 여러 기기에서 일정을 동기화합니다.</div>
+<div class="hint plannerOnly" style="margin-top:10px">아이폰 설치: Safari에서 이 페이지를 연 뒤 공유 버튼 → 홈 화면에 추가를 선택하세요.</div>
 </main>
-<button class="fab" id="add">＋</button><nav><button class="navbtn active">월간 플래너</button><button class="navbtn" id="jumpToday">오늘의 계획</button></nav>
+
+<section id="studyPage" aria-label="개인 스터디 플래너">
+ <div class="study-top"><div><div class="study-kicker">FOCUS TIME</div><h2>개인 스터디 플래너</h2></div><div class="study-date" id="studyDate"></div></div>
+ <div class="study-card"><div class="study-kicker" style="text-align:center">집중 시간 측정</div><div class="study-clock" id="studyClock">00:00:00</div><div class="study-current" id="studyCurrent">과목을 선택하고 공부를 시작해 보세요.</div><div class="study-controls"><button class="study-start" id="studyStart">공부 시작</button><button class="study-stop" id="studyStop">기록 종료</button></div></div>
+ <div class="study-stats"><div class="study-card study-stat"><span class="study-kicker">오늘 총 공부 시간</span><strong id="studyTodayTotal">0분</strong></div><div class="study-card study-stat"><span class="study-kicker">오늘 목표 달성률</span><strong id="studyGoalPercent">0%</strong></div></div>
+ <div class="study-card"><div class="study-kicker">공부 과목</div><div class="study-form" style="margin-top:10px"><div><label for="studySubject">과목 선택</label><select id="studySubject"><option>국어</option><option>수학</option><option>영어</option><option>과학</option><option>사회</option><option>한국사</option><option>기타</option></select></div><button class="study-add" id="addSubject" type="button">과목 추가</button></div><div class="study-muted" style="margin-top:8px">과목 추가를 누르면 직접 과목명을 입력할 수 있어요.</div></div>
+ <div class="study-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="study-kicker">하루 공부 목표</div><strong id="studyGoalLabel">4시간</strong></div><input id="studyGoal" type="range" min="1" max="12" step="1" value="4" style="padding:0;margin-top:15px;accent-color:var(--green)"><div class="study-progress"><span id="studyGoalBar"></span></div><div class="study-muted" style="margin-top:7px">목표 시간은 1~12시간 사이에서 설정할 수 있어요.</div></div>
+ <div class="study-card"><div class="study-kicker">오늘 과목별 공부 시간</div><div id="studySubjectStats" style="margin-top:8px"><div class="empty">아직 기록된 공부 시간이 없습니다.</div></div></div>
+ <div class="study-card"><div class="study-kicker">최근 공부 기록</div><div id="studyHistory" style="margin-top:8px"><div class="empty">공부를 마치면 기록이 여기에 표시됩니다.</div></div></div>
+</section>\n<button class="fab" id="add">＋</button><nav><button class="navbtn active" id="navMonth">월간 플래너</button><button class="navbtn" id="jumpToday">오늘의 계획</button><button class="navbtn" id="navStudy">스터디</button></nav>
 <dialog id="modal"><h3>계획 추가하기</h3><form id="form">
 <label>해야 할 일</label><input id="name" maxlength="90" required placeholder="예: 수학 문제집 3단원 풀기">
 <div class="row"><div><label>시작 날짜</label><input id="start" type="date" required></div><div><label>마감 날짜</label><input id="due" type="date" required></div></div>
@@ -189,6 +219,56 @@ $('close').onclick=()=>$('modal').close();
 $('form').onsubmit=e=>{e.preventDefault();let start=$('start').value,due=$('due').value;if(due<start){alert('마감 날짜는 시작 날짜보다 빠를 수 없어요.');return}let base={name:$('name').value.trim(),start,due,time:$('time').value,category:$('category').value,priority:$('priority').value,memo:$('memo').value.trim(),done:false};
 if($('repeat').value==='daily'){let cur=parse(start),end=parse(due);let cap=0;while(cur<=end&&cap<366){tasks.push({...base,id:Date.now()+cap,due:key(cur)});cur.setDate(cur.getDate()+1);cap++}}else tasks.push({...base,id:Date.now()});
 selected=parse(due);month=new Date(selected.getFullYear(),selected.getMonth(),1);$('modal').close();save()};
+
+/* Page navigation */
+function setPage(page){
+ const study=page==='study';
+ document.querySelectorAll('.plannerOnly').forEach(el=>el.style.display=study?'none':'');
+ $('studyPage').style.display=study?'block':'none';$('add').style.display=study?'none':'block';
+ $('navMonth').classList.toggle('active',page==='month');$('jumpToday').classList.toggle('active',page==='today');$('navStudy').classList.toggle('active',study);
+ if(study){renderStudy();window.scrollTo({top:0,behavior:'smooth'});}
+ else if(page==='today'){goToday();requestAnimationFrame(()=>$('todayTasks').scrollIntoView({behavior:'smooth',block:'start'}));}
+ else window.scrollTo({top:0,behavior:'smooth'});
+}
+$('navMonth').onclick=()=>setPage('month');$('jumpToday').onclick=()=>setPage('today');$('navStudy').onclick=()=>setPage('study');
+function jumpToToday(){setPage('today');}
+$('todaySectionJump').onclick=jumpToToday;
+$('todaySectionJump').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToToday();}};
+const todayCard=document.querySelector('.stat.today');todayCard.classList.add('today-jump');todayCard.setAttribute('role','button');todayCard.setAttribute('tabindex','0');todayCard.onclick=jumpToToday;todayCard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToToday();}};
+
+/* Study timer and local study history */
+const STUDY_KEY='haru-study-data-v1';
+let studyData=(()=>{try{return JSON.parse(localStorage.getItem(STUDY_KEY))||{goal:4,sessions:[],running:false,startAt:null,subject:'국어',extraSubjects:[],elapsed:0}}catch{return {goal:4,sessions:[],running:false,startAt:null,subject:'국어',extraSubjects:[],elapsed:0}}})();
+function studyElapsed(){return Math.max(0,Number(studyData.elapsed||0)+(studyData.running&&studyData.startAt?Math.floor((Date.now()-studyData.startAt)/1000):0));}
+function fmtStudy(sec){return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(pad).join(':');}
+function saveStudy(){localStorage.setItem(STUDY_KEY,JSON.stringify(studyData));}
+function renderStudy(){
+ $('studyDate').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date());
+ const select=$('studySubject'),selected=studyData.subject||'국어';select.innerHTML='';
+ [...new Set(['국어','수학','영어','과학','사회','한국사','기타',...(studyData.extraSubjects||[])])].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;select.append(o)});select.value=selected;
+ $('studyClock').textContent=fmtStudy(studyElapsed());$('studyCurrent').textContent=studyData.running?selected+' 공부 중':(studyData.elapsed?'일시 정지됨':'과목을 선택하고 공부를 시작해 보세요.');$('studyStart').textContent=studyData.running?'일시 정지':'공부 시작';
+ const today=key(new Date()),sessions=studyData.sessions.filter(s=>s.date===today),current=studyData.running?studyElapsed():0,total=sessions.reduce((a,s)=>a+Number(s.seconds||0),0)+current;
+ $('studyTodayTotal').textContent=total>=3600?Math.floor(total/3600)+'시간 '+Math.floor(total%3600/60)+'분':Math.floor(total/60)+'분';
+ const goal=Math.max(1,Number(studyData.goal)||4),percent=Math.min(100,Math.round(total/(goal*3600)*100));$('studyGoal').value=goal;$('studyGoalLabel').textContent=goal+'시간';$('studyGoalPercent').textContent=percent+'%';$('studyGoalBar').style.width=percent+'%';
+ const totals={};sessions.forEach(s=>totals[s.subject]=(totals[s.subject]||0)+Number(s.seconds||0));if(studyData.running)totals[selected]=(totals[selected]||0)+current;
+ const stats=$('studySubjectStats');stats.innerHTML='';const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+ if(!entries.length)stats.innerHTML='<div class="empty">아직 기록된 공부 시간이 없습니다.</div>';else entries.forEach(([n,s])=>{const r=document.createElement('div');r.className='study-row';const a=document.createElement('strong');a.textContent=n;const b=document.createElement('span');b.textContent=Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분';r.append(a,b);stats.append(r)});
+ const history=$('studyHistory');history.innerHTML='';const recent=[...studyData.sessions].slice(-12).reverse();
+ if(!recent.length)history.innerHTML='<div class="empty">공부를 마치면 기록이 여기에 표시됩니다.</div>';else recent.forEach(s=>{const r=document.createElement('div');r.className='study-row';const a=document.createElement('div'),n=document.createElement('strong'),d=document.createElement('div');n.textContent=s.subject;d.className='study-muted';d.textContent=s.date+' · '+(s.startTime||'')+'~'+(s.endTime||'');a.append(n,d);const b=document.createElement('strong');b.textContent=Math.floor(s.seconds/3600)+'시간 '+Math.floor(s.seconds%3600/60)+'분';r.append(a,b);history.append(r)});
+}
+function stopStudy(){
+ if(!studyData.running)return;const end=Date.now(),elapsed=studyElapsed(),start=new Date(studyData.startAt||end-elapsed*1000);
+ if(elapsed>0)studyData.sessions.push({subject:studyData.subject,date:key(start),startTime:pad(start.getHours())+':'+pad(start.getMinutes()),endTime:pad(new Date(end).getHours())+':'+pad(new Date(end).getMinutes()),seconds:elapsed});
+ studyData.elapsed=0;studyData.running=false;studyData.startAt=null;saveStudy();renderStudy();
+}
+$('studySubject').onchange=e=>{if(studyData.running){alert('측정 중에는 과목을 변경할 수 없어요. 먼저 일시 정지해 주세요.');renderStudy();return}studyData.subject=e.target.value;saveStudy();renderStudy()};
+$('studyStart').onclick=()=>{if(studyData.running){studyData.elapsed=studyElapsed();studyData.running=false;studyData.startAt=null;}else{studyData.running=true;studyData.startAt=Date.now();}saveStudy();renderStudy()};
+$('studyStop').onclick=stopStudy;
+$('studyGoal').oninput=e=>{studyData.goal=Number(e.target.value);saveStudy();renderStudy()};
+$('addSubject').onclick=()=>{const n=prompt('추가할 과목 이름을 입력해 주세요.');if(!n||!n.trim())return;const v=n.trim().slice(0,20);if(!studyData.extraSubjects.includes(v))studyData.extraSubjects.push(v);studyData.subject=v;saveStudy();renderStudy()};
+setInterval(()=>{if(studyData.running&&$('studyPage').style.display==='block')renderStudy()},1000);
+renderStudy();
+
 render();
 $('accountBtn').onclick=()=>{$('accountModal').showModal();updateAccountUI()};$('accountClose').onclick=()=>$('accountModal').close();
 $('accountForm').onsubmit=async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;setStatus('로그인 중…');const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){alert('로그인 실패: '+error.message);setStatus('로그인 필요');return}currentUser=data.user;$('accountModal').close();updateAccountUI();migrationDone=false;await loadCloud()};
